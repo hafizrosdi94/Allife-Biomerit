@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALLife Quiz Live</title>
+<style>
+:root{--bg:#1d2a07;--bg2:#2c380d;--lime:#d9e066;--ink:#f6f8df;--r:#e21b3c;--b:#1368ce;--y:#d89e00;--g:#26890c;--card:#f6f8df;--text:#1d2a07}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:16px;max-width:1280px;margin:0 auto}
+h1,h2,h3{margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.logo{font-weight:800;font-size:clamp(28px,6vw,52px);letter-spacing:-.5px;color:var(--lime)}
+.card{background:var(--card);color:var(--text);border-radius:12px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.card input{font:inherit;font-size:20px;padding:12px;border:2px solid #b9c26a;border-radius:8px;text-align:center;width:100%;background:#fff;color:var(--text)}
+.btn{background:var(--lime);color:var(--text);font-weight:800;font-size:20px;padding:14px 22px;box-shadow:0 4px 0 #7f8a22}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7f8a22}
+.btn.dark{background:#000;color:#fff;box-shadow:0 4px 0 #333}
+.btn[disabled]{opacity:.5}
+.err{color:#ffd4d4;min-height:1.2em}
+.card .err{color:#b3261e}
+.pin{font-size:clamp(56px,12vw,120px);font-weight:900;letter-spacing:.08em;background:var(--card);color:var(--text);padding:6px 28px;border-radius:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1000px}
+.chip{background:rgba(255,255,255,.12);padding:6px 14px;border-radius:99px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 2px 14px;font-weight:700}
+.badge{background:rgba(255,255,255,.14);padding:6px 14px;border-radius:99px}
+.qbox{background:var(--card);color:var(--text);border-radius:12px;padding:22px;text-align:center;font-weight:800;font-size:clamp(22px,3.6vw,40px);margin-bottom:14px}
+.bar{height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar>i{display:block;height:100%;width:100%;background:var(--lime);transform-origin:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:280px}
+.ans{display:flex;align-items:center;gap:14px;padding:16px;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,30px);text-align:left;border-radius:8px;box-shadow:0 5px 0 rgba(0,0,0,.28);min-height:90px}
+.ans .sh{font-size:1.5em;line-height:1;width:1.4em;text-align:center;flex:none}
+.c0{background:var(--r)}.c1{background:var(--b)}.c2{background:var(--y)}.c3{background:var(--g)}
+.ans.dim{opacity:.35}
+.ans.mine{outline:5px solid #fff}
+.ans[disabled]{cursor:default}
+.timer{font-size:clamp(28px,5vw,56px);font-weight:900;min-width:2.2em;text-align:center;background:var(--card);color:var(--text);border-radius:99px;padding:4px 14px}
+.res{font-size:clamp(34px,7vw,72px);font-weight:900}
+.ok{color:#8be37a}.no{color:#ff9a9a}
+.pts{font-size:clamp(22px,4vw,40px);font-weight:800;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.bars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:220px;width:min(640px,100%)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bars b{display:block;width:100%;border-radius:8px 8px 0 0;min-height:6px}
+.bars span{font-weight:800;font-size:22px}
+.bars .wrong b{opacity:.35}
+.board{width:min(560px,100%);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;background:var(--card);color:var(--text);padding:10px 16px;border-radius:8px;font-weight:700;font-size:20px}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:260px}
+.pod div{width:min(150px,28vw);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-weight:800;text-align:center}
+.pod b{display:block;width:100%;border-radius:8px 8px 0 0;background:var(--lime);color:var(--text);padding-top:8px;font-size:32px}
+body.hostmode{--bg:#15163a;--bg2:#1f2150;--lime:#ffc83d;--card:#ecebff;--text:#15163a;background:var(--bg)}
+body.hostmode .btn{box-shadow:0 4px 0 #a37a00}
+.hostbanner{background:var(--lime);color:var(--text);font-weight:900;letter-spacing:.04em;text-align:center;padding:8px 14px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.staffbanner{background:rgba(255,255,255,.12);font-weight:700;text-align:center;padding:6px 12px;border-radius:8px;margin-bottom:10px;font-size:14px}
+.sep{width:min(420px,100%);border-top:2px dashed rgba(255,255,255,.25);padding-top:14px;font-size:14px;opacity:.85}
+.small{opacity:.8;font-size:15px}.row.me{outline:4px solid var(--lime)}.board .row{padding:6px 14px;font-size:18px}
+.expl{max-width:640px;font-size:18px;opacity:.95}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.ans{min-height:70px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="logo">ALLife Quiz</div><div>Loading...</div></div></div>
+<script>
+const SUPABASE_URL="https://aepsnygbjcapfzvylzbw.supabase.co";
+const SUPABASE_KEY="sb_publishable_zHpQwk427hho26_Q9_QY8w_tG7Hfgu-";
+const QS=[{"q": "What is in one ALLife VitaShield tablet?", "a": ["Vit C 1000 mg, zinc 7.5 mg, D3 1000 IU, beta glucan 100 mg", "Vit C 500 mg, zinc 15 mg, D3 400 IU, beta glucan 100 mg", "Vit C 1000 mg, zinc 7.5 mg, B12 1000 mcg, probiotics", "Vit C 250 mg, zinc 7.5 mg, D3 1000 IU, fish oil"], "t": 30}, {"q": "Who is ALLife VitaShield for?", "a": ["Children 1 year and above", "Adults and children from 6 years", "Adults only", "Pregnant women only"], "t": 20}, {"q": "How should an adult take VitaShield?", "a": ["2 tablets a day, after a meal", "1 tablet a day, before a meal", "1 tablet a week, with water", "1 tablet at night, after a meal"], "t": 20}, {"q": "A customer had kidney stones before and wants VitaShield. What do you do?", "a": ["Sell it and tell them to drink more water", "Sell half a tablet only", "Sell it with extra vitamin D3", "Refer to the pharmacist before selling"], "t": 20}, {"q": "A customer takes ciprofloxacin or doxycycline. What do you tell them?", "a": ["Antibiotic 2 h before, or 4 to 6 h after the tablet", "Take both together at breakfast", "Stop the antibiotic while on VitaShield", "No need to space them out"], "t": 30}, {"q": "Which sentence may you say about VitaShield?", "a": ["It prevents flu and infection", "It treats breathing problems", "It helps support normal immune function", "It is proven better than other brands"], "t": 20}, {"q": "A customer wants VitaShield plus a separate vitamin D3 product. What do you say?", "a": ["Fine, more vitamin D works faster", "Do not add it; 1000 IU is already the most listed for adults", "Fine, if taken at different times of day", "Fine, but only on weekends"], "t": 30}, {"q": "Does daily vitamin C stop people from catching colds?", "a": ["Yes, it cuts colds by half", "Yes, it stops colds in children only", "No, and it makes colds longer", "Not shown; colds were about 8% shorter in adults"], "t": 30}, {"q": "What is the youngest age for ALLife Kids Probiowell?", "a": ["6 months", "1 year", "2 years", "4 years"], "t": 20}, {"q": "What does one Probiowell sachet give?", "a": ["3 strains, 10 billion live bacteria, inulin, beta glucan", "2 strains, 13 billion live bacteria, FOS", "7 strains, 5 billion live bacteria, no prebiotic", "3 strains, 1 billion live bacteria, vitamin C"], "t": 30}, {"q": "What is a prebiotic?", "a": ["Live good bacteria", "A medicine for diarrhoea", "Food, usually fibre, for the good bacteria", "A vitamin for the gut lining"], "t": 20}, {"q": "How should parents mix a Probiowell sachet?", "a": ["In a cool or room-temperature drink, never hot", "In hot milk to dissolve it fully", "Dry, straight into the mouth only", "In hot water, left to cool for an hour"], "t": 20}, {"q": "A child takes an antibiotic. How should Probiowell be timed?", "a": ["Together in the same drink", "Stop Probiowell until the course ends", "Give it 5 minutes before the antibiotic", "About 2 hours apart from the antibiotic"], "t": 20}, {"q": "A 2-year-old has had diarrhoea since yesterday, is weak and will not drink. What now?", "a": ["Sell Probiowell to stop the diarrhoea", "Call the pharmacist; ORS first, not the probiotic", "Sell Probiowell and a kids vitamin C", "Tell the parent to wait three days"], "t": 30}, {"q": "Which child must see the pharmacist before buying Probiowell?", "a": ["A 3-year-old with hard stool", "A fussy eater who eats little fibre", "A child on cancer treatment", "A child who goes to nursery"], "t": 20}, {"q": "Which sentence may you say about Probiowell?", "a": ["It helps keep good gut bacteria in balance", "It treats eczema and skin problems", "Your child will not fall sick", "It replaces antibiotics or the doctor"], "t": 20}, {"q": "A family wants a set. What is right?", "a": ["Child shares the parent's VitaShield tablet", "Both take Probiowell", "Parent takes Probiowell, child takes VitaShield", "Child takes Probiowell, parent takes VitaShield"], "t": 20}, {"q": "Are VitaShield and Probiowell medicines?", "a": ["Yes, they treat colds and tummy problems", "No, they are supplements and do not treat disease", "Yes, but only for children", "No, but they cure vitamin deficiency"], "t": 20}];
+const SH=["▲","◆","●","■"];
+const HOST_MODE=location.hash.toLowerCase()==="#host";
+const app=document.getElementById("app");
+let st=null,offset=0,myId=null,myName="",secret="",errMsg="",lockQ=-1,lockC=-1,lockNote="",busy=false;
+let lastSig="",phaseKey="",revealFlag="",tickT=null,pollT=null,fails=0,lobbyNames=[];
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v);}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function mount(...n){app.replaceChildren(...n.flat());}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function uuid(){try{return crypto.randomUUID();}catch(e){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}}
+async function api(path,opt){
+  const hd={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
+  if(SUPABASE_KEY.startsWith("eyJ"))hd.Authorization="Bearer "+SUPABASE_KEY;
+  const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,Object.assign({headers:hd},opt||{}));
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||("HTTP "+r.status));
+  return j;
+}
+const rpc=(fn,args)=>api("rpc/"+fn,{method:"POST",body:JSON.stringify(args||{})});
+const nowS=()=>Date.now()+offset;
+function left(){const q=QS[st.q];return Math.max(0,q.t-(nowS()-st.started_ms)/1000);}
+function leftRaw(){const q=QS[st.q];return q.t-(nowS()-st.started_ms)/1000;}
+
+/* ---------- polling ---------- */
+function schedule(){clearTimeout(pollT);const base=HOST_MODE?1000:1500;pollT=setTimeout(poll,base+Math.random()*500+Math.min(fails,5)*1000);}
+async function poll(){
+  if(document.hidden&&!HOST_MODE){schedule();return;}
+  try{
+    const s=await rpc("get_state",{p_id:HOST_MODE?null:myId});
+    fails=0;offset=s.now_ms-Date.now();onState(s);
+    if(HOST_MODE&&s.state==="lobby"&&s.pin){try{const r=await api("players?select=name&pin=eq."+encodeURIComponent(s.pin)+"&order=joined.asc");const n=r.map(x=>x.name);if(n.join("|")!==lobbyNames.join("|")){lobbyNames=n;render();}}catch(e){}}
+  }catch(e){fails++;if(fails===3){errMsg="Connection problem. Retrying...";render();}}
+  schedule();
+}
+function onState(s){
+  const key=s.pin+":"+s.q+":"+s.state;const changed=key!==phaseKey;
+  const was=st;st=s;
+  if(changed){phaseKey=key;lockNote="";if(s.state==="question"&&lockQ!==s.q){lockQ=-1;lockC=-1;}}
+  if(errMsg&&fails===0){errMsg="";}
+  if(!HOST_MODE&&myId&&!s.me&&s.state!=="lobby"&&was&&was.me){/* removed from game */}
+  const sig=HOST_MODE?(key+"|"+(s.state==="lobby"?s.pcount:"")):(key+"|"+JSON.stringify(s.me)+"|"+JSON.stringify(s.mine)+"|"+(s.reveal?"r":""));
+  if(sig!==lastSig||!was){lastSig=sig;render();}
+  if(HOST_MODE)hostAuto();
+}
+
+/* ---------- host auto reveal ---------- */
+function hostAuto(){
+  if(!st||st.state!=="question")return;
+  const k=st.pin+":"+st.q;
+  if(revealFlag===k)return;
+  const an=document.getElementById("an");if(an)an.textContent=st.answered+" / "+st.pcount+" answered";
+  if((st.pcount>0&&st.answered>=st.pcount)||leftRaw()<=-1.5){revealFlag=k;setTimeout(()=>doReveal(k),(st.pcount>0&&st.answered>=st.pcount)?700:0);}
+}
+async function doReveal(k){try{await rpc("host_reveal",{p_secret:secret});}catch(e){revealFlag="";errMsg="Could not show the answer: "+e.message;render();}}
+
+/* ---------- rendering ---------- */
+function boardEl(b,mine,max){return h("div",{class:"board"},(b||[]).slice(0,max||10).map((s,i)=>h("div",{class:"row"+(mine&&s.id===mine?" me":"")},h("span",null,(i+1)+". "+s.name),h("span",null,s.score))));}
+function timerBar(){
+  const q=QS[st.q];const t=h("div",{class:"timer",id:"tm"},String(Math.ceil(left())));
+  const bar=h("div",{class:"bar"},h("i",{id:"bi"}));
+  tickT=setInterval(()=>{if(!st||st.state!=="question")return;const l=left();const e=document.getElementById("tm"),b=document.getElementById("bi");if(e)e.textContent=String(Math.ceil(l));if(b)b.style.transform="scaleX("+(l/q.t)+")";if(HOST_MODE)hostAuto();},250);
+  return[t,bar];
+}
+function render(){
+  lastSig=lastSig;clearInterval(tickT);tickT=null;
+  document.body.classList.toggle("hostmode",HOST_MODE);
+  if(!SUPABASE_URL||SUPABASE_URL.startsWith("PASTE"))return mount(h("div",{class:"center"},h("div",{class:"logo"},"Setup needed"),h("div",{class:"expl"},"Paste your Supabase address and key at the top of this file.")));
+  if(HOST_MODE)return renderHost();
+  renderPlayer();
+}
+/* ---- host ---- */
+function hostBanner(extra){return h("div",{class:"hostbanner"},h("span",null,"HOST CONSOLE"),h("span",null,extra||""));}
+let stopArm=false,stopT=null,verified=false;
+function stopBtn(){return h("button",{class:"btn dark",style:"padding:8px 14px;font-size:16px;background:#b3261e",onclick:()=>{if(!stopArm){stopArm=true;clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=false;render();},4000);render();}else{stopArm=false;clearTimeout(stopT);hostCall("host_stop");}}},stopArm?"Tap again to stop and clear players":"Stop game");}
+async function hostCall(fn){if(busy)return;busy=true;try{await rpc(fn,{p_secret:secret});errMsg="";}catch(e){errMsg=/bad secret/.test(e.message)?"Wrong host password.":("Error: "+e.message);if(/bad secret/.test(e.message)){secret="";ls("allifeSecret",null);}}busy=false;render();poll();}
+async function csvDownload(){
+  try{const rows=await rpc("host_export",{p_secret:secret});const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const csv="Rank,Name,Score,Correct of "+QS.length+"\n"+rows.map((r,i)=>[i+1,esc(r.name),r.score,r.ok].join(",")).join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="ALLife_quiz_scores.csv";document.body.append(a);a.click();a.remove();
+  }catch(e){errMsg="Could not export: "+e.message;render();}
+}
+function hostBar(){
+  return h("div",{class:"chips",style:"position:sticky;bottom:0;margin:14px auto 0;padding:10px;background:var(--bg);width:100%"},
+    h("button",{class:"btn dark",style:"padding:8px 14px;font-size:16px",onclick:csvDownload},"Scores so far (CSV)"),stopBtn());
+}
+function renderHost(){
+  if(!secret){secret=ls("allifeSecret")||"";if(secret&&!verified){verified=true;rpc("host_ping",{p_secret:secret}).catch(e=>{if(/bad secret/.test(e.message)){secret="";ls("allifeSecret",null);errMsg="";render();}});}}
+  if(!secret){
+    const pw=h("input",{type:"password",placeholder:"Host password",autocomplete:"current-password"});
+    const go=h("button",{class:"btn dark",onclick:async()=>{const v=pw.value;if(!v)return;go.disabled=true;try{await rpc("host_ping",{p_secret:v});secret=v;ls("allifeSecret",v);errMsg="";render();poll();}catch(e){errMsg=/bad secret/.test(e.message)?"Wrong host password.":"Could not check the password. Check your internet.";render();}go.disabled=false;}},"Open host console");
+    pw.addEventListener("keydown",e=>{if(e.key==="Enter")go.click();});
+    return mount(h("div",{class:"center"},hostBanner(),h("div",{class:"logo"},"ALLife Quiz Live"),h("div",{class:"card"},pw,go,h("div",{class:"err"},errMsg))));
+  }
+  if(!st)return mount(h("div",{class:"center"},hostBanner(),"Connecting..."));
+  const eb=errMsg?h("div",{class:"err",style:"text-align:center"},errMsg):null;
+  if(st.state==="idle")return mount(h("div",{class:"center"},hostBanner(),h("div",{class:"logo"},"ALLife Quiz Live"),eb,h("button",{class:"btn",onclick:()=>hostCall("host_start")},"Host a new game")));
+  if(st.state==="lobby")return mount(h("div",{class:"center"},hostBanner("Lobby"),
+    h("div",{class:"small"},"Staff open the staff link and enter this PIN"),h("div",{class:"pin"},st.pin),
+    h("div",{class:"badge"},st.pcount+" players"),h("div",{class:"chips"},lobbyNames.map(n=>h("span",{class:"chip"},n))),eb,
+    h("button",{class:"btn",onclick:()=>hostCall("host_next")},st.pcount===0?"Start anyway (no players yet)":"Start the quiz"),stopBtn()));
+  const q=QS[st.q];
+  if(st.state==="question")return mount(hostBanner("PIN "+st.pin),
+    h("div",{class:"top"},h("span",{class:"badge"},"Question "+(st.q+1)+" of "+QS.length),h("span",{class:"badge",id:"an"},st.answered+" / "+st.pcount+" answered"),h("button",{class:"btn dark",style:"padding:8px 14px;font-size:16px",onclick:()=>doReveal(st.pin+":"+st.q)},"Show answer")),
+    h("div",{class:"qbox"},q.q),timerBar(),eb,
+    h("div",{class:"grid"},q.a.map((a,i)=>h("div",{class:"ans c"+i},h("span",{class:"sh"},SH[i]),a))),hostBar());
+  const r=st.reveal||{};
+  if(st.state==="reveal"){const mx=Math.max(1,...(r.counts||[0]));
+    return mount(hostBanner("PIN "+st.pin),
+      h("div",{class:"top"},h("span",{class:"badge"},"Question "+(st.q+1)+" of "+QS.length),h("button",{class:"btn",onclick:()=>hostCall("host_next")},st.q+1>=QS.length?"Final results":"Next")),
+      h("div",{class:"qbox"},q.q),eb,
+      h("div",{class:"center",style:"gap:14px"},
+        h("div",{class:"bars"},q.a.map((a,i)=>h("div",{class:i===r.correct?"":"wrong"},h("span",null,(r.counts[i])+(i===r.correct?" ✓":"")),h("b",{class:"c"+i,style:"height:"+Math.round(r.counts[i]/mx*160+6)+"px"}),h("span",null,SH[i])))),
+        h("div",{class:"expl"},"Correct: "+q.a[r.correct]),
+        h("div",{class:"small"},"Fastest correct answers"),
+        h("div",{class:"board"},r.fast&&r.fast.length?r.fast.map((s,i)=>h("div",{class:"row"},h("span",null,(i+1)+". "+s.name),h("span",null,(s.ms/1000).toFixed(1)+" s"))):h("div",{class:"row"},h("span",null,"Nobody got it right"),h("span",null,""))),
+        h("div",{class:"small"},"Top 10"),boardEl(r.board,null,10)),hostBar());}
+  if(st.state==="final"){const b=r.board||[],pod=[b[1],b[0],b[2]],hh=[150,200,110],lab=[2,1,3];
+    return mount(hostBanner("PIN "+st.pin),h("div",{class:"center"},h("div",{class:"logo"},"Final results"),
+      h("div",{class:"pod"},pod.map((s,i)=>s?h("div",null,h("span",null,s.name),h("b",{style:"height:"+hh[i]+"px"},lab[i])):h("div"))),
+      h("div",{class:"board"},b.slice(3,10).map((s,i)=>h("div",{class:"row"},h("span",null,(i+4)+". "+s.name),h("span",null,s.score)))),eb,
+      h("button",{class:"btn",onclick:csvDownload},"Download all scores (CSV)"),stopBtn()));}
+  mount(h("div",{class:"center"},"Waiting..."));
+}
+/* ---- staff ---- */
+function renderPlayer(){
+  if(!myId){myId=ls("allifeId")||uuid();ls("allifeId",myId);myName=ls("allifeName")||"";}
+  if(!st)return mount(h("div",{class:"center"},h("div",{class:"logo"},"ALLife Quiz"),h("div",null,errMsg||"Connecting...")));
+  const joined=!!st.me;
+  if(!joined||st.state==="idle")return joinScreen();
+  const g=st,me=st.me;
+  if(g.state==="lobby")return mount(h("div",{class:"center"},h("div",{class:"logo"},"You're in!"),h("div",null,me.name),h("div",{class:"small"},"Wait for the host to start. Keep this page open.")));
+  const q=QS[g.q]||null;
+  if(g.state==="question"){
+    const my=g.mine?g.mine.c:(lockQ===g.q?lockC:null);
+    const open=left()>0&&my==null;
+    const tiles=q.a.map((a,i)=>h("button",{class:"ans c"+i+(my===i?" mine":"")+(my!=null&&my!==i?" dim":""),disabled:!open,onclick:()=>answer(i)},h("span",{class:"sh"},SH[i]),a));
+    return mount(h("div",{class:"staffbanner"},"PLAYER"),
+      h("div",{class:"top"},h("span",{class:"badge"},"Question "+(g.q+1)+" of "+QS.length),h("span",{class:"badge"},me.name+" · "+me.score)),
+      h("div",{class:"qbox"},q.q),timerBar(),h("div",{class:"grid"},tiles),
+      h("div",{class:"small",style:"text-align:center;margin-top:10px;min-height:1.2em"},lockNote||(my!=null?"Answer locked in. Wait for the others.":"")));
+  }
+  const r=g.reveal||{};
+  if(g.state==="reveal"){
+    const my=g.mine,ok=my&&my.c===r.correct;
+    return mount(h("div",{class:"center"},
+      h("div",{class:"res "+(ok?"ok":"no")},my?(ok?"Correct":"Wrong"):"Time's up"),
+      ok?h("div",{class:"pts"},"+"+my.pts):null,
+      !ok?h("div",{class:"expl"},"Right answer: "+q.a[r.correct]):null,
+      h("div",{class:"badge"},"Score "+me.score+" · Rank "+((r.ranks&&r.ranks[myId])||"-")+" of "+r.count),
+      h("div",{class:"small"},"Top 10"),boardEl(r.board,myId,10),
+      h("div",{class:"small"},"Next question coming. Keep this page open.")));
+  }
+  if(g.state==="final"){const rk=r.ranks&&r.ranks[myId];
+    return mount(h("div",{class:"center"},h("div",{class:"logo"},"Finished!"),h("div",{class:"res"},rk?("#"+rk):""),
+      h("div",{class:"badge"},"Your score "+me.score+" · Rank "+(rk||"-")+" of "+r.count+" · "+me.ok+" of "+QS.length+" correct"),
+      h("div",{class:"small"},"Top 10"),boardEl(r.board,myId,10)));}
+  mount(h("div",{class:"center"},"Waiting..."));
+}
+function joinScreen(){
+  const pin=h("input",{id:"pin",inputmode:"numeric",maxlength:"6",placeholder:"Game PIN",autocomplete:"off"});
+  const nm=h("input",{id:"nm",maxlength:"20",placeholder:"Your name",autocomplete:"nickname",value:myName});
+  const msg=h("div",{class:"err",role:"alert"},errMsg);
+  const go=h("button",{class:"btn dark",onclick:async()=>{
+    const p=pin.value.trim(),n=nm.value.trim();
+    if(!/^\d{6}$/.test(p)){msg.textContent="Enter the 6-digit PIN from the screen.";return;}
+    if(!n){msg.textContent="Enter your name.";return;}
+    go.disabled=true;
+    try{const r=await rpc("join_game",{p_pin:p,p_id:myId,p_name:n});
+      if(r.error==="pin"){msg.textContent="No game with that PIN.";}
+      else if(r.error==="started"){msg.textContent="That game has already started.";}
+      else if(r.error){msg.textContent="Could not join.";}
+      else{myName=n;ls("allifeName",n);poll();}
+    }catch(e){msg.textContent="Could not join. Check your internet and try again.";}
+    go.disabled=false;}},"Enter");
+  nm.addEventListener("keydown",e=>{if(e.key==="Enter")go.click();});
+  mount(h("div",{class:"center"},h("div",{class:"logo"},"ALLife Quiz"),h("div",{class:"small"},"VitaShield and Kids Probiowell staff quiz"),h("div",{class:"card"},pin,nm,go,msg)));
+}
+async function answer(i){
+  if(!st||st.state!=="question"||lockQ===st.q||left()<=0)return;
+  lockQ=st.q;lockC=i;lockNote="";render();
+  try{const r=await rpc("submit_answer",{p_id:myId,p_q:st.q,p_c:i});
+    if(r.error){lockNote=r.error==="late"?"Too late. That answer did not count.":"Could not lock in your answer.";if(r.error==="late"||r.error==="closed"){}}
+  }catch(e){lockNote="Network problem. Tap an answer again.";lockQ=-1;lockC=-1;}
+  render();
+}
+poll();
+render();
+</script>
+</body>
+</html>
